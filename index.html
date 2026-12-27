@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Airmuse v3.3 — Air Motion Control for Windows</title>
+  <meta name="description" content="Turn any webcam into a zero-hardware air mouse and virtual keyboard. Offline on-device hand tracking with MediaPipe, Win32 SendInput, and 4-point calibration." />
+  <meta property="og:title" content="Airmuse v3.3 — Air Motion Control" />
+  <meta property="og:description" content="Control your Windows cursor, left/right clicks, drag-and-drop, and Tap + Mic virtual keyboard with natural hand gestures. 100% offline." />
+  <meta property="og:image" content="brand.png" />
+  <link rel="icon" href="favicon.ico" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="trail-canvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <img src="brand.png" alt="Airmuse logo" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">Airmuse</span>
+          <span class="brand-sub">v3.3 · Air Motion Control</span>
+        </div>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="#download">Download</a>
+        <a href="#steps">Setup Steps</a>
+        <a href="#gestures">Gestures</a>
+        <a href="#keyboard">Keyboard</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="theme-picker" role="group" aria-label="Theme palette">
+          <button class="swatch active" data-palette="0" title="Titanium Silver" style="--sw:#d6dce3"></button>
+          <button class="swatch" data-palette="1" title="Midnight Obsidian" style="--sw:#858f9f"></button>
+          <button class="swatch" data-palette="2" title="Deep Sea Blue" style="--sw:#379cff"></button>
+          <button class="swatch" data-palette="3" title="Royal Champagne" style="--sw:#efbf65"></button>
+          <button class="swatch" data-palette="4" title="Emerald Kinetic" style="--sw:#43d6a5"></button>
+        </div>
+        <button id="fx-toggle" class="btn btn-ghost btn-sm" type="button" title="Toggle dissolving cursor trail">Trail FX: On</button>
+        <a href="#download" class="btn btn-primary btn-sm">Download v3.3</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="pill-badge">
+            <span class="dot"></span>
+            100% On-Device · No Python Needed · Windows 10/11 x64
+          </div>
+          <h1>Control your PC with just your fingertips.</h1>
+          <p class="lead">
+            Airmuse turns your webcam into a low-latency air mouse and floating virtual keyboard.
+            Powered by on-device MediaPipe tracking, a stable <strong>Palm Anchor</strong>, and DPI-accurate Win32 <code>SendInput</code>.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="https://github.com/dhairyamittal28106-alt/AirMuse-Website/releases/download/v3.3/Airmuse.exe">
+              Download Airmuse.exe <span class="meta">(158.5 MB)</span>
+            </a>
+            <a class="btn btn-secondary btn-lg" href="https://github.com/dhairyamittal28106-alt/AirMuse-Website/releases/download/v3.3/Airmuse-Windows-x64.zip">
+              Download ZIP Bundle
+            </a>
+          </div>
+          <div class="hero-notes">
+            <span>Works in open-hand &amp; fist-pointing</span>
+            <span>·</span>
+            <span>Zero video recorded or uploaded</span>
+            <span>·</span>
+            <span>Built-in Tap + Mic keyboard</span>
+          </div>
+        </div>
+
+        <!-- App Shell Preview Card (mirrors Airmuse desktop UI) -->
+        <div class="app-mock panel" aria-label="Airmuse desktop interface preview">
+          <div class="mock-rail">
+            <div class="mock-logo-wrap">
+              <img src="brand.png" alt="Airmuse icon" />
+              <div>
+                <div class="mock-title">Airmuse</div>
+                <div class="mock-muted">Air Motion Control</div>
+              </div>
+            </div>
+            <div class="mock-nav-item active">Overview</div>
+            <div class="mock-nav-item">Practice &amp; Tutorials</div>
+            <div class="mock-nav-item">Calibration &amp; Presets</div>
+            <div class="mock-nav-item">Settings &amp; Startup</div>
+            <div class="mock-nav-item">Appearance</div>
+            <div class="mock-shortcuts">
+              <div>F8 · Pause tracking</div>
+              <div>F9 · Recenter ROI</div>
+              <div>F10 · Virtual Keyboard</div>
+              <div>Esc · Stop camera</div>
+            </div>
+          </div>
+
+          <div class="mock-body">
+            <div class="mock-toolbar">
+              <div>
+                <div class="mock-head">Overview</div>
+                <div class="mock-status"><span class="status-dot"></span> Mouse Active · AIM</div>
+              </div>
+              <div class="mock-btns">
+                <span class="mock-btn">Keyboard (F10)</span>
+                <span class="mock-btn">Stop Camera</span>
+                <span class="mock-btn primary">Pause Control (F8)</span>
+              </div>
+            </div>
+
+            <div class="mock-content">
+              <div class="mock-camera">
+                <div class="mock-tags">
+                  <span>60 FPS</span>
+                  <span>720p</span>
+                  <span>Infer 10.2ms</span>
+                </div>
+                <div class="mock-roi">
+                  <div class="roi-cross"></div>
+                  <div class="anchor-dot"></div>
+                  <div class="anchor-tag">Palm Anchor</div>
+                </div>
+                <div class="mock-bottom-tags">
+                  <span>Hand active · AIM</span>
+                  <span>Index extend</span>
+                </div>
+              </div>
+
+              <div class="mock-inspector">
+                <div class="cap">GESTURE MAPPINGS</div>
+                <div class="map-row"><span>Index extend</span><span class="arrow">→</span><span>Move cursor</span></div>
+                <div class="map-row"><span>Index bend ×1</span><span class="arrow">→</span><span>Left click</span></div>
+                <div class="map-row"><span>Index bend ×2</span><span class="arrow">→</span><span>Right click</span></div>
+                <div class="map-row"><span>Thumb + Index</span><span class="arrow">→</span><span>Drag &amp; drop</span></div>
+                <div class="map-row"><span>Index + Pinky</span><span class="arrow">→</span><span>Virtual keyboard</span></div>
+                <div class="mock-divider"></div>
+                <div class="cap">PRECISION &amp; SMOOTHING</div>
+                <div class="mock-stat"><span>One-Euro Filter</span><span class="accent-txt">Balanced</span></div>
+                <div class="mock-stat"><span>Lock Mode</span><span class="accent-txt">CLICK-LOCK</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download Section -->
+    <section id="download" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="cap">DOWNLOAD AIRMUSE v3.3</div>
+          <h2>Pick your Windows x64 download</h2>
+          <p class="muted">No Python, no drivers, and no internet connection required after download.</p>
+        </div>
+
+        <div class="download-grid">
+          <article class="panel download-card featured">
+            <div class="card-top">
+              <span class="tag-pill accent">Recommended · Single File</span>
+              <span class="size-pill">158.47 MB</span>
+            </div>
+            <h3>Airmuse.exe (Standalone)</h3>
+            <p class="muted">
+              Just one executable file — easiest to share with friends. Double-click to run directly anywhere on Windows 10/11 (64-bit).
+            </p>
+            <ul class="check-list">
+              <li>Zero extraction or extra folders needed</li>
+              <li>Includes MediaPipe Hand Landmarker &amp; PySide6 runtime</li>
+              <li>Supports Launch at Login &amp; Virtual Keyboard</li>
+            </ul>
+            <a class="btn btn-primary btn-block" href="https://github.com/dhairyamittal28106-alt/AirMuse-Website/releases/download/v3.3/Airmuse.exe">
+              Download Airmuse.exe
+            </a>
+            <div class="hash-row">
+              <span>SHA-256: <code>83db46d2…5da2de</code></span>
+              <button class="copy-btn" type="button" data-copy="83db46d29da1d7b063dfc70afa0339cb7e3499a4981825fd2f8192fb4c5da2de">Copy hash</button>
+            </div>
+          </article>
+
+          <article class="panel download-card">
+            <div class="card-top">
+              <span class="tag-pill">Faster Startup · Folder Bundle</span>
+              <span class="size-pill">158.94 MB</span>
+            </div>
+            <h3>Airmuse-Windows-x64.zip</h3>
+            <p class="muted">
+              Pre-unpacked folder build. Starts instantaneously because libraries stay extracted beside the executable.
+            </p>
+            <ul class="check-list">
+              <li>Extract the full ZIP into a permanent folder</li>
+              <li>Keep <code>_internal</code> folder beside <code>Airmuse.exe</code></li>
+              <li>Includes offline <code>README.md</code> guide</li>
+            </ul>
+            <a class="btn btn-secondary btn-block" href="https://github.com/dhairyamittal28106-alt/AirMuse-Website/releases/download/v3.3/Airmuse-Windows-x64.zip">
+              Download Airmuse-Windows-x64.zip
+            </a>
+            <div class="hash-row">
+              <span>SHA-256: <code>422cd5cb…f23b05</code></span>
+              <button class="copy-btn" type="button" data-copy="422cd5cbf7804532e2254fde0a03d8ce24327f82904381c76a4733a9acf23b05">Copy hash</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="notice panel">
+          <strong>Windows SmartScreen Note:</strong> Airmuse v3.3 is an unsigned beta release. If Windows Defender SmartScreen asks before opening, click <strong>More info → Run anyway</strong>.
+          You can also browse all release assets on the <a href="https://github.com/dhairyamittal28106-alt/AirMuse-Website/releases/tag/v3.3" target="_blank" rel="noopener">GitHub Releases page</a>.
+        </div>
+      </div>
+    </section>
+
+    <!-- Step-by-Step Setup -->
+    <section id="steps" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="cap">QUICK START GUIDE</div>
+          <h2>Up and running in 4 easy steps</h2>
+          <p class="muted">Follow these steps to get rock-steady pointing, zero-drift clicking, and hands-free typing.</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="panel step-card">
+            <div class="step-num">01</div>
+            <h3>Start Camera</h3>
+            <p class="muted">
+              Open <strong>Airmuse.exe</strong> and click <strong>Start Camera</strong>. Allow Windows webcam access when prompted. Preview mode never moves your real mouse.
+            </p>
+          </div>
+          <div class="panel step-card">
+            <div class="step-num">02</div>
+            <h3>Center &amp; Calibrate</h3>
+            <p class="muted">
+              Press <strong><code>F9</code></strong> anytime to center the tracking box on your hand, or open <strong>Calibration &amp; Presets → 4-point corner calibration</strong> for full edge-to-edge reach.
+            </p>
+          </div>
+          <div class="panel step-card">
+            <div class="step-num">03</div>
+            <h3>Enable Control (<code>F8</code>)</h3>
+            <p class="muted">
+              Press <strong><code>F8</code></strong> (or click <strong>Enable Control</strong>). Control stays active across every Windows app until you press <code>F8</code> again to pause.
+            </p>
+          </div>
+          <div class="panel step-card">
+            <div class="step-num">04</div>
+            <h3>Type &amp; Dictate (<code>F10</code>)</h3>
+            <p class="muted">
+              Click any text field, then press <strong><code>F10</code></strong> or hold <strong>Index + Pinky</strong> extended for 0.35 s to open the floating keyboard with <strong>Tap</strong> and <strong>Mic</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gestures & Engineering Highlights -->
+    <section id="gestures" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="cap">GESTURE ENGINE v3.3</div>
+          <h2>Natural finger gestures, zero click drift</h2>
+          <p class="muted">Built to work in both open-hand and closed-fist pointing postures.</p>
+        </div>
+
+        <div class="gesture-grid">
+          <div class="panel gesture-card">
+            <div class="gesture-key">Index extend</div>
+            <h3>Move Cursor</h3>
+            <p class="muted">Cursor position comes from your stable <strong>Palm Anchor</strong> (middle knuckle <code>landmark[9]</code>) filtered through a 2D One-Euro filter—so bending your finger never yanks the pointer.</p>
+          </div>
+          <div class="panel gesture-card">
+            <div class="gesture-key">Index bend ×1</div>
+            <h3>Left Click</h3>
+            <p class="muted">3D joint-angle curl detection triggers a left click in both open-hand and fist-pointing postures. <strong>CLICK-LOCK</strong> freezes cursor movement during the bend.</p>
+          </div>
+          <div class="panel gesture-card">
+            <div class="gesture-key">Index bend ×2</div>
+            <h3>Right Click</h3>
+            <p class="muted">Bend your index finger twice within <code>290 ms</code> for a clean one-shot right click with a <code>250 ms</code> cooldown so states never get stuck.</p>
+          </div>
+          <div class="panel gesture-card">
+            <div class="gesture-key">Thumb + Index</div>
+            <h3>Drag &amp; Drop</h3>
+            <p class="muted">Pinch and hold thumb + index for <code>140 ms</code> to grab windows or files (<code>DRAG-LOCK</code>); release to drop. Automatically suspended over keyboard keys.</p>
+          </div>
+          <div class="panel gesture-card">
+            <div class="gesture-key">Index + Pinky</div>
+            <h3>Virtual Keyboard</h3>
+            <p class="muted">Extend index and pinky while curling middle and ring for <code>0.35 s</code> (or press <code>F10</code>) to show or hide the non-activating keyboard overlay.</p>
+          </div>
+          <div class="panel gesture-card">
+            <div class="gesture-key">Hotkeys</div>
+            <h3>F8 · F9 · F10 · Esc</h3>
+            <p class="muted">Global <code>F8</code> toggles mouse control, <code>F9</code> recenters your active ROI box, <code>F10</code> toggles the keyboard, and <code>Esc</code> stops the camera cleanly.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Virtual Keyboard & Themes -->
+    <section id="keyboard" class="section">
+      <div class="container split-grid">
+        <div class="panel feature-box">
+          <div class="cap">VIRTUAL KEYBOARD</div>
+          <h2>Tap-to-Type + Speak-to-Type Mic</h2>
+          <p class="muted">
+            The floating keyboard uses Win32 <code>WS_EX_NOACTIVATE</code> so clicking keys or tapping <strong>Mic</strong> never steals focus from your browser, Notepad, or IDE.
+          </p>
+          <ul class="check-list">
+            <li><strong>Tap-to-Type:</strong> Point at any key and perform <code>Index bend ×1</code> to inject Unicode or virtual keystrokes via Win32 <code>SendInput</code>.</li>
+            <li><strong>Mic Button:</strong> Launches native Windows Voice Typing (<code>Win + H</code>) by default, or optional offline dictation (<code>faster-whisper</code> / <code>vosk</code>) via Settings.</li>
+            <li><strong>Full Layout:</strong> QWERTY, <code>123</code> symbols, <code>Shift</code>, <code>Space</code>, <code>Backspace</code>, <code>Enter</code>, and a dedicated top drag-bar.</li>
+          </ul>
+        </div>
+
+        <div class="panel feature-box">
+          <div class="cap">THEMES &amp; PRIVACY</div>
+          <h2>5 Themes, 7 Dissolving Trails, 0 Cloud</h2>
+          <p class="muted">
+            Personalize your workspace with five dark-glass palettes (try the color dots in the top bar!) and seven cursor-only dissolving particle trails.
+          </p>
+          <ul class="check-list">
+            <li><strong>Palettes:</strong> Titanium Silver (default), Midnight Obsidian, Deep Sea Blue, Royal Champagne, Emerald Kinetic.</li>
+            <li><strong>Dissolving FX:</strong> Smoke Ribbon, Sudarshana Chakra, Mor Pankh, Silk Web, Arc Reactor, Cricket, Football.</li>
+            <li><strong>Privacy Guarantee:</strong> 100% local CPU inference. Frames stay in RAM and are never recorded or sent over the network.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="cap">FREQUENTLY ASKED QUESTIONS</div>
+          <h2>Troubleshooting &amp; Tips</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="panel faq-item" open>
+            <summary>Which download should I choose — Airmuse.exe or the ZIP?</summary>
+            <p class="muted">Choose <strong>Airmuse.exe</strong> if you want one simple file to share or double-click. Choose <strong>Airmuse-Windows-x64.zip</strong> if you want instant startup after extracting it once to a permanent folder.</p>
+          </details>
+          <details class="panel faq-item">
+            <summary>Why does Windows SmartScreen warn when opening Airmuse.exe?</summary>
+            <p class="muted">The beta executable is not code-signed yet. Click <strong>More info → Run anyway</strong> to launch it, or build directly from source using Python 3.11–3.13.</p>
+          </details>
+          <details class="panel faq-item">
+            <summary>How do I make small corner buttons (like window X) easy to hit?</summary>
+            <p class="muted">Open <strong>Calibration &amp; Presets → 4-point corner calibration</strong>. It maps your comfortable hand reach to screen corners with a <code>1.10×</code> border boost, and <code>CLICK-LOCK</code> freezes the pointer as soon as you bend your finger.</p>
+          </details>
+          <details class="panel faq-item">
+            <summary>Does clicking inside elevated / Administrator windows work?</summary>
+            <p class="muted">Windows UIPI blocks standard non-elevated <code>SendInput</code> into Administrator windows (like Task Manager). Run Airmuse as Administrator only if you need to control elevated apps.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <img src="brand.png" alt="Airmuse" class="brand-logo sm" />
+        <span><strong>Airmuse v3.3</strong> · On-Device Air Motion Control</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/dhairyamittal28106-alt/AirMuse-Website/releases/tag/v3.3" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/dhairyamittal28106-alt/AirMuse" target="_blank" rel="noopener">Source Repo</a>
+        <a href="#steps">Setup Guide</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
