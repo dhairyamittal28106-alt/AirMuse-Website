@@ -46,7 +46,7 @@
     });
   });
 
-  // Dissolving cursor-only web/smoke trail (matches Airmuse Halo FX)
+  // Dissolving cursor-only web/smoke trail + gentle New Year snowfall
   const canvas = document.getElementById("trail-canvas");
   const ctx = canvas.getContext("2d");
   const fxBtn = document.getElementById("fx-toggle");
@@ -54,6 +54,30 @@
   const LIFE_MS = 480;
   let fxEnabled = true;
   let lastPt = null;
+
+  const snowflakes = [];
+  const SNOW_COUNT = window.innerWidth < 720 ? 28 : 52;
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+  function makeFlake(randomY = false) {
+    const w = window.innerWidth || 1280;
+    const h = window.innerHeight || 720;
+    return {
+      x: Math.random() * w,
+      y: randomY ? Math.random() * h : -10 - Math.random() * 40,
+      r: 1.0 + Math.random() * 1.7,
+      vy: 20 + Math.random() * 30,
+      vx: -6 + Math.random() * 12,
+      swayAmp: 8 + Math.random() * 14,
+      swayFreq: 0.45 + Math.random() * 0.75,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.16 + Math.random() * 0.36,
+    };
+  }
+
+  for (let i = 0; i < SNOW_COUNT; i++) {
+    snowflakes.push(makeFlake(true));
+  }
 
   function resize() {
     const dpr = window.devicePixelRatio || 1;
@@ -86,13 +110,41 @@
     fxBtn.textContent = `Trail FX: ${fxEnabled ? "On" : "Off"}`;
     if (!fxEnabled) {
       trail.length = 0;
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     }
   });
 
+  let lastFrame = performance.now();
   function render() {
     const now = performance.now();
-    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+    lastFrame = now;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle New Year snowfall
+    if (!reducedMotion) {
+      ctx.fillStyle = "#eef5ff";
+      for (let i = 0; i < snowflakes.length; i++) {
+        const f = snowflakes[i];
+        f.y += f.vy * dt;
+        f.x += (f.vx + Math.sin(now * 0.001 * f.swayFreq + f.phase) * f.swayAmp) * dt;
+        if (f.y > h + 12) {
+          Object.assign(f, makeFlake(false));
+        } else if (f.x < -16) {
+          f.x = w + 12;
+        } else if (f.x > w + 16) {
+          f.x = -12;
+        }
+        ctx.globalAlpha = f.alpha;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
     while (trail.length && now - trail[0].t > LIFE_MS) trail.shift();
 
     if (fxEnabled && trail.length >= 2) {
