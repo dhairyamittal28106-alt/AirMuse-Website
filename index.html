@@ -122,8 +122,58 @@
                 </div>
                 <div class="mock-roi">
                   <div class="roi-cross"></div>
-                  <div class="anchor-dot"></div>
-                  <div class="anchor-tag">Palm Anchor</div>
+                  <svg class="hand-mesh-svg" viewBox="0 0 220 170" aria-hidden="true">
+                    <!-- Soft translucent hand silhouette -->
+                    <path class="hand-silhouette" d="M96 158 L84 128 L66 112 C60 107 64 98 72 102 L86 111 L85 78 L86 38 C86 31 96 31 96 38 L97 74 L106 72 L109 28 C109 21 119 21 119 28 L119 72 L127 75 L133 38 C134 31 143 32 142 39 L136 80 L143 85 L151 58 C153 51 162 54 160 61 L148 106 L138 142 L134 158 Z" />
+                    <!-- 21-landmark MediaPipe bone connections -->
+                    <g class="mesh-bones">
+                      <!-- Thumb: 0-1-2-3-4 -->
+                      <polyline points="110,152 93,140 81,125 73,113 67,104" />
+                      <!-- Index: 0-5-6-7-8 -->
+                      <polyline points="110,152 92,98 91,74 91,54 91,37" />
+                      <!-- Middle: 5-9-10-11-12 -->
+                      <polyline points="92,98 111,94 112,68 113,47 114,27" />
+                      <!-- Ring: 9-13-14-15-16 -->
+                      <polyline points="111,94 127,98 131,75 135,56 138,38" />
+                      <!-- Pinky: 13-17-18-19-20 -->
+                      <polyline points="127,98 141,106 146,88 151,73 155,59" />
+                      <!-- Palm closing line 17-0 -->
+                      <line x1="141" y1="106" x2="110" y2="152" />
+                    </g>
+                    <!-- 21 MediaPipe landmarks -->
+                    <g class="mesh-joints">
+                      <!-- Wrist & Thumb -->
+                      <circle cx="110" cy="152" r="2.7" />
+                      <circle cx="93" cy="140" r="2.5" />
+                      <circle cx="81" cy="125" r="2.5" />
+                      <circle cx="73" cy="113" r="2.5" />
+                      <circle cx="67" cy="104" r="2.7" />
+                      <!-- Index -->
+                      <circle cx="92" cy="98" r="2.7" />
+                      <circle cx="91" cy="74" r="2.5" />
+                      <circle cx="91" cy="54" r="2.5" />
+                      <circle cx="91" cy="37" r="2.8" />
+                      <!-- Middle (9 = Palm Anchor) -->
+                      <circle cx="111" cy="94" r="2.9" />
+                      <circle cx="112" cy="68" r="2.5" />
+                      <circle cx="113" cy="47" r="2.5" />
+                      <circle cx="114" cy="27" r="2.7" />
+                      <!-- Ring -->
+                      <circle cx="127" cy="98" r="2.5" />
+                      <circle cx="131" cy="75" r="2.5" />
+                      <circle cx="135" cy="56" r="2.5" />
+                      <circle cx="138" cy="38" r="2.7" />
+                      <!-- Pinky -->
+                      <circle cx="141" cy="106" r="2.5" />
+                      <circle cx="146" cy="88" r="2.5" />
+                      <circle cx="151" cy="73" r="2.5" />
+                      <circle cx="155" cy="59" r="2.7" />
+                    </g>
+                    <!-- Palm Anchor ring & elbow callout on landmark[9] -->
+                    <circle class="anchor-ring" cx="111" cy="94" r="9.5" />
+                    <polyline class="anchor-leader" points="118,87 137,68 198,68" />
+                    <text class="anchor-label" x="140" y="63">Palm Anchor</text>
+                  </svg>
                 </div>
                 <div class="mock-bottom-tags">
                   <span>Hand active · AIM</span>
